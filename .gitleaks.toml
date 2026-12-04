@@ -1,0 +1,10 @@
+title = "BahAI gitleaks config"
+
+[extend]
+useDefault = true
+
+# .env.example files hold only dummy placeholders (change-me, bahai-local-key, ...).
+# Real .env files are gitignored and still scanned if ever committed.
+[allowlist]
+description = "Placeholder values in .env.example files"
+paths = ['''(^|/)\.env\.example$''']

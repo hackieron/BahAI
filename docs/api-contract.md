@@ -8,6 +8,10 @@ Endpoints marked **TBD** are placeholders; each phase plan fills in request/resp
 - Success: `{ "data": ... }`, lists add `"meta": { "next_cursor": string|null, "per_page": int }`.
 - Error: `{ "message": string, "code": string, "errors"?: { field: [string] } }`.
 - Statuses: 200, 201, 204, 401, 403, 404, 409, 422, 429, 503.
+- Generic error `code`s: `bad_request` (400), `unauthenticated` (401), `forbidden` (403), `not_found` (404),
+  `method_not_allowed` (405), `conflict` (409), `payload_too_large` (413), `unsupported_media_type` (415),
+  `validation_failed` (422), `too_many_requests` (429), `server_error` (500), `service_unavailable` (503),
+  `http_error` (other). Features may add specific codes (e.g. `account_exists`). No traces in API errors.
 - IDs: ULID strings. Timestamps: ISO 8601 UTC. Dates: `YYYY-MM-DD`.
 - Money: `{ "amount": int /* minor units */, "currency": "PHP" }`; currency comes from the household.
 - Another household's resource returns 404.
@@ -20,6 +24,12 @@ Request: { title: string(1..100) required, ... }
 Response 201: { data: Chore }
 Errors: 401, 403, 404, 422
 ```
+
+## Phase 0: Setup
+### GET /health
+Auth: public · Rate limit: throttled
+Response 200: `{ "data": { "status": "ok" } }` (no database or config data exposed)
+Errors: 429
 
 ## Phase 1: Auth — TBD
 - `POST /auth/register` (public, throttled)

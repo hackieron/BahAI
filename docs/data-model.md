@@ -59,3 +59,5 @@ households ─< bills ─< bill_shares >─ users
 households ─< grocery_items, inventory_items, household_invitations, member_availability
 users ─< push_tokens
 ```
+
+> Phase 0 (setup) adds no domain tables, only Laravel/Sanctum defaults (users, jobs, personal_access_tokens).

@@ -28,14 +28,18 @@ docs/bugs/           Bug reports from the tester
 ```
 
 ## Commands
-Fill these in during phase 0 once the apps are scaffolded.
-- API tests: `cd api && php artisan test`
+Verified in phase 0 (2026-12-04). E2E skipped in phase 0: Maestro driver crashes on the Android 15 emulator; revisit in phase 8.
+- Local stack: `docker compose up -d --build` (postgres, api :8000, reverb :8080, queue); see docs/deploy.md
+- Web (Expo web dev server, hot reload via compose watch): `docker compose up -d --build web && docker compose watch web` -> http://localhost:8082 (`WEB_PORT`); see docs/deploy.md
+- API tests: `cd api && php artisan test` (SQLite in-memory; CI uses Postgres)
+- API tests on Postgres: `docker compose exec -e DB_DATABASE=bahai_test api php artisan test` (never the dev DB)
 - API lint: `cd api && ./vendor/bin/pint --test`
 - API audit: `cd api && composer audit`
 - Mobile tests: `cd mobile && npm test`
 - Mobile types: `cd mobile && npx tsc --noEmit`
-- Mobile audit: `cd mobile && npm audit`
-- E2E: `cd mobile && maestro test .maestro/`
+- Mobile audit: `cd mobile && npm audit --audit-level=high` (CI gate; moderate findings in Expo tooling are known)
+- Android dev build (Windows): see docs/deploy.md "Android dev build"
+- E2E: `cd mobile && maestro test .maestro/` (not passing yet; see .maestro/smoke.yaml)
 
 ## Key rules
 - Every household record has `household_id` and is checked by a Laravel Policy.

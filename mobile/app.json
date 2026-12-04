@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "BahAI",
+    "slug": "bahai",
+    "scheme": "bahai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F6DCCB",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.bahai.mobile"
+    },
+    "android": {
+      "package": "app.bahai.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#F6DCCB",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-dev-client",
+      "expo-splash-screen"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
