@@ -30,3 +30,4 @@ mobile/android/
 .DS_Store
 .idea/
 .vscode/
+*.bundle
