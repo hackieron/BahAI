@@ -22,6 +22,10 @@ type Props = {
   eyebrow?: string;
   /** Interactive scene objects, rendered on the scene's top layer. */
   sceneObjects?: React.ReactNode;
+  /** Control at the top right of the scene (e.g. the account button). */
+  headerRight?: React.ReactNode;
+  /** Space under the sheet content. Defaults to clearing the tab bar. */
+  bottomInset?: number;
   children: React.ReactNode;
 };
 
@@ -32,7 +36,14 @@ const TAB_BAR_CLEARANCE = 128;
  * Scene header (~40% of the screen) + a cream content sheet that overlaps it and scrolls over it.
  * The scene moves at 0.4x and fades while the sheet scrolls. Reduce Motion: no movement, fade only.
  */
-export function SceneScreen({ title, eyebrow, sceneObjects, children }: Props) {
+export function SceneScreen({
+  title,
+  eyebrow,
+  sceneObjects,
+  headerRight,
+  bottomInset = TAB_BAR_CLEARANCE,
+  children,
+}: Props) {
   const { colors, radius, spacing, shadow, motion } = useTheme();
   const reduceMotion = useReduceMotion();
   const insets = useSafeAreaInsets();
@@ -85,6 +96,12 @@ export function SceneScreen({ title, eyebrow, sceneObjects, children }: Props) {
         </AppText>
       </View>
 
+      {headerRight ? (
+        <View style={[styles.headerRight, { top: insets.top + spacing[1], right: spacing[3] }]}>
+          {headerRight}
+        </View>
+      ) : null}
+
       {/*
         box-none on BOTH the ScrollView and its content container: on web the content container is a
         full-height `flex-grow: 1` DIV with pointer-events auto that would otherwise swallow taps meant
@@ -96,6 +113,8 @@ export function SceneScreen({ title, eyebrow, sceneObjects, children }: Props) {
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={styles.content}
       >
         <View pointerEvents="none" style={{ height: sceneHeight - radius.sheet }} />
@@ -110,7 +129,7 @@ export function SceneScreen({ title, eyebrow, sceneObjects, children }: Props) {
               borderTopRightRadius: radius.sheet,
               paddingHorizontal: spacing[4],
               paddingTop: spacing[5],
-              paddingBottom: TAB_BAR_CLEARANCE,
+              paddingBottom: bottomInset,
               gap: spacing[3],
             },
           ]}
@@ -126,5 +145,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   scene: { position: 'absolute', top: 0, left: 0, right: 0 },
   content: { flexGrow: 1, pointerEvents: 'box-none' },
+  headerRight: { position: 'absolute', zIndex: 2 },
   scrim: { position: 'absolute', maxWidth: '70%', zIndex: 1 },
 });

@@ -16,9 +16,24 @@ Services:
 | api      | migrates, then `php artisan serve`     | 8000            |
 | queue    | `php artisan queue:work` (database)    | none            |
 | reverb   | `php artisan reverb:start` (WebSocket) | 8080            |
+| mailpit  | dev mail catcher (SMTP 1025 inside)    | 127.0.0.1:8025  |
 | web      | Expo web dev server (hot reload)       | 8082 (-> 8081)  |
 
 Check: `curl http://localhost:8000/api/v1/health`.
+Mail: api and queue send through Mailpit (`MAIL_MAILER=smtp`, host `mailpit`, port 1025). Read verification and
+reset codes at http://127.0.0.1:8025. Set `GOOGLE_CLIENT_IDS` (comma list) to enable Google sign-in.
+
+Real email in dev (optional): put SMTP settings in the gitignored root `.env`, then
+`docker compose up -d api queue`. Example for Gmail (needs 2-Step Verification and an App Password from
+https://myaccount.google.com/apppasswords; the from address must be that Gmail account):
+```
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=you@gmail.com
+MAIL_PASSWORD=<16-character app password>
+MAIL_FROM_ADDRESS=you@gmail.com
+```
+Remove those lines to go back to Mailpit. Never commit `.env`.
 Web app: http://localhost:8082 (override with `WEB_PORT`; 8081 is left free for native Metro).
 
 Notes:
@@ -56,6 +71,14 @@ Each runs as its own process under a supervisor (systemd or Supervisor), restart
 Required env (set on the host, never in git): `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`,
 `APP_URL`, `DB_*`, `REVERB_*`, `QUEUE_CONNECTION`, mail settings, and AI keys (`GEMINI_API_KEY`,
 `GROQ_API_KEY`, server-side only).
+
+Also set:
+- `TRUSTED_PROXIES`: the reverse proxy's IP(s) or CIDR, comma-separated. Without it every request seems to come
+  from the proxy and the per-IP rate limits apply to all users together. Never `*` on a host reachable directly.
+- `GOOGLE_CLIENT_IDS` (server) and `SANCTUM_EXPIRATION` (minutes, default 60 days).
+- PHP ini: `expose_php=Off`, `display_errors=Off`, `zend.exception_ignore_args=On` (the dev image sets these).
+- Log rotation: `LOG_STACK=daily` with `LOG_DAILY_DAYS`, or logrotate on `storage/logs`.
+- `BCRYPT_ROUNDS` stays 12; if it changes, regenerate the constant in `app/Services/DummyHash.php`.
 
 Rollback: deploy the previous release artifact, run `php artisan queue:restart` and restart Reverb.
 Migrations must be backward compatible for one release; roll back schema only with a reviewed

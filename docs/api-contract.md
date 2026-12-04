@@ -15,6 +15,7 @@ Endpoints marked **TBD** are placeholders; each phase plan fills in request/resp
 - IDs: ULID strings. Timestamps: ISO 8601 UTC. Dates: `YYYY-MM-DD`.
 - Money: `{ "amount": int /* minor units */, "currency": "PHP" }`; currency comes from the household.
 - Another household's resource returns 404.
+- Every response carries `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and no `X-Powered-By`; `/auth/*` responses add `Cache-Control: no-store, private`.
 
 ## Endpoint entry template
 ```
@@ -31,16 +32,91 @@ Auth: public · Rate limit: throttled
 Response 200: `{ "data": { "status": "ok" } }` (no database or config data exposed)
 Errors: 429
 
-## Phase 1: Auth — TBD
-- `POST /auth/register` (public, throttled)
-- `POST /auth/login` (public, throttled)
-- `POST /auth/google` (public, throttled)
-- `POST /auth/logout`
-- `GET /auth/me`
-- `POST /auth/email/verification-notification`, `GET /auth/email/verify/{id}/{hash}`
-- `POST /auth/forgot-password`, `POST /auth/reset-password` (public, throttled)
-- `POST /auth/google/link`
-- `POST /push-tokens`, `DELETE /push-tokens/{token}`
+## Phase 1: Auth
+Plan: `docs/features/phase-1-auth.md`.
+
+Types:
+```
+User      { id, name, email, email_verified: bool, has_password: bool, google_linked: bool,
+            avatar_url: string|null, timezone: string, created_at }
+AuthToken { token: string, user: User }
+Accepted  { status: "accepted" }
+```
+Feature error codes: `invalid_credentials` (422), `invalid_code` (422), `invalid_google_token` (422),
+`email_unverified` (403), `account_exists` (409), `google_already_linked` (409), `cannot_unlink` (409).
+Email inputs are trimmed and lowercased. Public endpoints never reveal whether an email has an account.
+Every authenticated route from phase 2 on also requires a verified email (`403 email_unverified`).
+
+### POST /auth/register
+Auth: public · Rate limit: `auth-register` (5/min per IP)
+Request: `{ name: string(1..80) required, email: email(..255) required, password: string(8..72) required,
+timezone?: IANA timezone }`
+Response 202: `{ data: Accepted }` — the same for a new or an existing email. New email: user created
+unverified and a verification code is mailed. Existing email: no change, an "account exists" email is sent.
+Errors: 422, 429
+
+### POST /auth/email/verify
+Auth: public · Rate limit: `auth-code` (10/min per email+IP, 30/min per IP, 10/hour and 20/day per email)
+Request: `{ email: email required, code: string(6 digits) required, password: string(..1000) required }`
+Response 200: `{ data: AuthToken }` — marks the email verified, consumes the code, deletes every other
+token of the account, returns a new token.
+Errors: 422 (`validation_failed`; `invalid_code` for wrong/expired/burned/unknown; `invalid_credentials` when the
+code is right but the password is not — this counts as a failed attempt and the user is told to use
+forgot password), 429
+
+### POST /auth/email/verification-notification
+Auth: public · Rate limit: `auth-mail` (3/min per email, 10/min per IP)
+Request: `{ email: email required }`
+Response 202: `{ data: Accepted }` — sends a new code only if the account exists and is unverified.
+Errors: 422, 429
+
+### POST /auth/login
+Auth: public · Rate limit: `auth-login` (5/min per email+IP, 30/min per IP)
+Request: `{ email: email required, password: string(..1000) required, device_name?: string(..100) }`
+Response 200: `{ data: AuthToken }` — also for unverified users (`user.email_verified: false`).
+Errors: 422 (`validation_failed`, `invalid_credentials` for unknown email, wrong password or no password), 429
+
+### POST /auth/google
+Auth: public · Rate limit: `auth-google` (10/min per IP)
+Request: `{ id_token: string(..4096) required, device_name?: string(..100) }`
+Response 200: `{ data: AuthToken }` — known Google `sub`.
+Response 201: `{ data: AuthToken }` — new user (verified, no password).
+Errors: 409 `account_exists` (email belongs to an account not linked to this Google `sub`),
+422 (`invalid_google_token`), 429, 503 (Google keys unreachable)
+
+### POST /auth/forgot-password
+Auth: public · Rate limit: `auth-mail`
+Request: `{ email: email required }`
+Response 202: `{ data: Accepted }` — sends a reset code only if the account exists.
+Errors: 422, 429
+
+### POST /auth/reset-password
+Auth: public · Rate limit: `auth-code`
+Request: `{ email: email required, code: string(6 digits) required, password: string(8..72) required }`
+Response 200: `{ data: AuthToken }` — sets the password, deletes all existing tokens, marks the email verified.
+Errors: 422 (`validation_failed`, `invalid_code`), 429
+
+### GET /auth/me
+Auth: token (unverified allowed) · Rate limit: none
+Response 200: `{ data: User }`
+Errors: 401
+
+### POST /auth/logout
+Auth: token (unverified allowed) · Rate limit: none
+Response 204 — deletes the current token only.
+Errors: 401
+
+### POST /auth/google/link
+Auth: token, verified · Rate limit: `auth-google`
+Request: `{ id_token: string(..4096) required, password: string(..1000) (required when user.has_password) }`
+Response 200: `{ data: User }`
+Errors: 401, 403 `email_unverified`, 409 `google_already_linked` (this account or the Google account is
+already linked), 422 (`validation_failed`, `invalid_credentials`, `invalid_google_token`), 429, 503
+
+### DELETE /auth/google/link
+Auth: token, verified · Rate limit: none
+Response 200: `{ data: User }`
+Errors: 401, 403 `email_unverified`, 409 `cannot_unlink` (account has no password)
 
 ## Phase 2: Households — TBD
 - `GET|POST /households`, `GET|PATCH|DELETE /households/{household}`
@@ -70,6 +146,7 @@ Errors: 429
 - `GET|POST /households/{household}/inventory`, `PATCH|DELETE .../inventory/{item}`
 - `GET /households/{household}/inventory/low-stock`
 
-## Phase 7: Realtime
+## Phase 7: Realtime and push
 - `POST /broadcasting/auth` (Reverb private channel auth)
+- `POST /push-tokens`, `DELETE /push-tokens/{token}` (moved from phase 1)
 - Channel `private-household.{id}` events — TBD per feature
