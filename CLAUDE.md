@@ -12,6 +12,9 @@ Mobile-first household management app: households, chores, bills, groceries, liv
 ```
 api/                 Laravel app
 mobile/              Expo app
+DESIGN.md            Visual world + tokens (cozy golden-hour home, interactive objects)
+PRODUCT.md           Product truth for design work
+docs/design/         Mood board (essence only, never copy its content)
 docs/architecture.md System design, auth flows, channels, AI chain
 docs/api-contract.md Source of truth for every endpoint
 docs/data-model.md   Tables, relations, indexes
@@ -19,8 +22,9 @@ docs/roadmap.md      Phases 0–8
 docs/features/       One plan per feature (<name>.md)
 docs/bugs/           Bug reports from the tester
 .claude/agents/      backend, frontend, tester, devops
-.claude/skills/      api-contract, laravel-standards, mobile-standards,
+.claude/skills/      api-contract, laravel-standards, mobile-standards, bahai-design,
                      security-checklist, testing-standards
+.claude/settings.json  enables plugins: impeccable, expo, swmansion skills
 ```
 
 ## Commands
@@ -66,6 +70,12 @@ One phase at a time (see docs/roadmap.md):
 - **devops** runs for phase 0, then only for CI and releases. Never deploys without approval.
 - Ask the user when a requirement is unclear. Do not guess.
 - Keep reports short: what changed, test results, open questions.
+
+## Design
+- The app looks like a warm home at golden hour (`DESIGN.md`). Rooms are scene headers; lamps,
+  windows, doors, cabinets and the grocery list are interactive, each with a plain control too.
+- Plugin skills: `/impeccable` (design critique/audit/polish), `expo:expo-animation`,
+  `skills:react-native-best-practices`, `expo:expo-design-system`.
 
 ## Notes
 - Laravel Boost may add its own section below. Keep the rules above intact.

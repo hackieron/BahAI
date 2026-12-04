@@ -1,7 +1,7 @@
 ---
 name: tester
 description: QA and security tester for BahAI. Use after backend and frontend finish a phase to write and run Pest, Jest/RNTL and Maestro tests, probe authorization and security issues, run audits, and file bug reports in docs/bugs/. Reports bugs; never fixes app code.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: sonnet
 skills:
   - testing-standards
@@ -28,7 +28,9 @@ Read `CLAUDE.md`, the feature plan in `docs/features/`, `docs/api-contract.md` a
 3. Walk the security-checklist items that apply to this phase.
 4. Run: `php artisan test`, `composer audit`, `npm test`, `npx tsc --noEmit`, `npm audit`,
    and Maestro flows when a device/emulator is available (say so if not).
-5. For each problem, write `docs/bugs/<phase>-<n>-<slug>.md` from `docs/bugs/_template.md`.
+5. For mobile screens: run `/impeccable audit` (read-only use; do not apply its fixes) and check
+   accessibility labels/roles on scene objects, Reduce Motion, font scale 1.3× and night palette.
+6. For each problem, write `docs/bugs/<phase>-<n>-<slug>.md` from `docs/bugs/_template.md`.
 
 ## Done means
 Report in under 15 lines: tests added, pass/fail counts per suite, audit results,

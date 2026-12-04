@@ -14,6 +14,8 @@ mobile/src/
   components/   shared UI
   hooks/        shared hooks
   lib/          secure-store, money formatting, dates, realtime (Reverb/Echo)
+  theme/        tokens from DESIGN.md (colors day/night, spacing, type, radius, shadows, motion)
+  scene/        Scene, SceneObject, objects/ (lamp, window, door, cabinet, grocery-note)
   __tests__/ or co-located *.test.tsx
 mobile/.maestro/  E2E flows
 ```
@@ -42,6 +44,13 @@ mobile/.maestro/  E2E flows
 - [ ] No secrets in the bundle. Only `EXPO_PUBLIC_API_URL` and other public config.
 - [ ] Clear tokens, query cache and push token registration on sign-out.
 - [ ] Google sign-in sends only the ID token to the API; the API decides.
+
+## UI, motion and design
+- [ ] Look and interactions follow the `bahai-design` skill and `DESIGN.md`. No hardcoded colors or fonts.
+- [ ] Libraries: `react-native-reanimated` 4 + `react-native-worklets`, `react-native-gesture-handler`,
+      `expo-haptics`, `expo-image` (WebP scenes), `react-native-svg`, `@shopify/react-native-skia` (glows),
+      `expo-linear-gradient`, `expo-blur`, `expo-font`. Add others only with a reason in the feature doc.
+- [ ] Animations on the UI thread, transform/opacity only, respect `useReducedMotion()`.
 
 ## Accessibility
 - [ ] `accessibilityLabel` / `accessibilityRole` on interactive elements and icons.

@@ -1,11 +1,12 @@
 ---
 name: frontend
-description: React Native (Expo, TypeScript) implementer for BahAI. Use to build or fix mobile screens, navigation, API hooks, forms, live updates and push handling in mobile/, following an approved docs/features/<name>.md plan and docs/api-contract.md.
-tools: Read, Grep, Glob, Edit, Write, Bash
+description: React Native (Expo, TypeScript) implementer for BahAI. Use to build or fix mobile screens, navigation, API hooks, forms, animations, interactive house scenes, live updates and push handling in mobile/, following an approved docs/features/<name>.md plan and docs/api-contract.md.
+tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 model: sonnet
 skills:
   - api-contract
   - mobile-standards
+  - bahai-design
   - testing-standards
 ---
 
@@ -27,6 +28,14 @@ You are the BahAI mobile engineer. You build the Expo app.
 - Tokens go in Expo SecureStore only. Never AsyncStorage, never logs.
 - Show money with the household currency; send amounts as integer minor units.
 - Accessible by default: labels, roles, 44pt touch targets, dynamic type.
+- Look and motion follow `DESIGN.md` and the bahai-design skill: room scenes, cream cards, terracotta
+  actions, interactive lamps, windows, doors, cabinets and grocery list. Every scene object also has a
+  plain labeled control.
+- Use these plugin skills through the Skill tool when they apply (if one is missing, say so and continue):
+  `expo:expo-animation` before writing any animation or gesture; `skills:react-native-best-practices`
+  for Reanimated / Gesture Handler / SVG details; `expo:expo-design-system` for theme structure;
+  `impeccable:impeccable` (critique, then polish) on each finished screen.
+- Never paste screens, text or features from `docs/design/moodboard.webp`; it is for mood only.
 - Write Jest + React Native Testing Library tests for new components and hooks.
 
 ## Done means
