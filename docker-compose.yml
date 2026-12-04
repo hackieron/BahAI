@@ -1,0 +1,122 @@
+# Local development stack: Postgres, API, queue worker, Reverb, Expo web dev server.
+# Usage: docker compose up --build   (see docs/deploy.md)
+# Not for production. Values below are local-dev defaults; override via shell env
+# or a root-level .env file (gitignored).
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: docker/api/Dockerfile
+  image: bahai-api:dev
+  working_dir: /app
+  volumes:
+    - ./api:/app
+    - api_vendor:/app/vendor
+    - app_key:/keys
+  environment:
+    APP_NAME: BahAI
+    APP_ENV: local
+    APP_DEBUG: "true"
+    APP_URL: http://localhost:8000
+    APP_KEY: ${APP_KEY:-}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: ${DB_DATABASE:-bahai}
+    DB_USERNAME: ${DB_USERNAME:-bahai}
+    DB_PASSWORD: ${DB_PASSWORD:-bahai-local-dev}
+    QUEUE_CONNECTION: database
+    CACHE_STORE: database
+    SESSION_DRIVER: array
+    BROADCAST_CONNECTION: reverb
+    MAIL_MAILER: log
+    REVERB_APP_ID: ${REVERB_APP_ID:-bahai-local}
+    REVERB_APP_KEY: ${REVERB_APP_KEY:-bahai-local-key}
+    REVERB_APP_SECRET: ${REVERB_APP_SECRET:-bahai-local-secret}
+    REVERB_HOST: localhost
+    REVERB_PORT: "8080"
+    REVERB_SCHEME: http
+    REVERB_SERVER_HOST: 0.0.0.0
+    REVERB_SERVER_PORT: "8080"
+    CORS_ALLOWED_ORIGINS: http://localhost:${WEB_PORT:-8082},http://127.0.0.1:${WEB_PORT:-8082}
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-bahai}
+      POSTGRES_USER: ${DB_USERNAME:-bahai}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bahai-local-dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    <<: *api
+    command: sh -c "php artisan migrate --force && php artisan serve --no-reload --host=0.0.0.0 --port=8000"
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  queue:
+    <<: *api
+    command: php artisan queue:work --tries=3 --timeout=90
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  reverb:
+    <<: *api
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  # Expo web dev server. No depends_on: it only serves bundles; the browser calls the
+  # API directly, so the web UI can start before api is healthy.
+  web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    image: bahai-web:dev
+    develop:
+      watch:
+        - { action: sync, path: ./mobile/src, target: /app/mobile/src, ignore: [node_modules] }
+        - { action: sync, path: ./mobile/assets, target: /app/mobile/assets }
+        - { action: sync, path: ./mobile/app.json, target: /app/mobile/app.json }
+        - { action: sync, path: ./mobile/tsconfig.json, target: /app/mobile/tsconfig.json }
+        - { action: rebuild, path: ./mobile/package.json }
+        - { action: rebuild, path: ./mobile/package-lock.json }
+    environment:
+      EXPO_PUBLIC_API_URL: http://localhost:8000/api/v1
+      EXPO_PUBLIC_REVERB_HOST: localhost
+      EXPO_PUBLIC_REVERB_PORT: "8080"
+      EXPO_PUBLIC_REVERB_SCHEME: http
+      EXPO_PUBLIC_REVERB_APP_KEY: ${REVERB_APP_KEY:-bahai-local-key}
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${WEB_PORT:-8082}:8081"
+
+volumes:
+  pgdata:
+  api_vendor:
+  app_key:

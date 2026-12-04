@@ -1,0 +1,14 @@
+# Dev build only. The Expo dev launcher reopens the last Metro URL, so connect once first:
+#   adb reverse tcp:8081 tcp:8081
+#   adb shell am start -a android.intent.action.VIEW -d "exp+bahai://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" app.bahai.mobile
+# Do not use clearState with a dev build: it wipes that saved URL.
+appId: app.bahai.mobile
+---
+- runFlow:
+    when:
+      visible: "http://localhost:8081"
+    commands:
+      - tapOn: "http://localhost:8081"
+- extendedWaitUntil:
+    visible: "Right now:.*"
+    timeout: 90000

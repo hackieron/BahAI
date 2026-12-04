@@ -1,0 +1,25 @@
+# Status (phase 0, 2026-12-04): not passing yet. Maestro 2.13.0 driver crashes on the
+# Android 15 Pixel_9 emulator (DeviceServerDied on inputText/deviceInfo). Skipped for phase 0.
+# Revisit in phase 8 (Maestro suite), e.g. on an Android 14 image or a newer Maestro.
+appId: app.bahai.mobile
+---
+- launchApp:
+    stopApp: true
+- runFlow: subflows/open-dev-build.yaml
+- assertVisible: "Home"
+# The app starts in the system scheme; normalize to day with the plain switch.
+- runFlow:
+    when:
+      visible: "Right now: night"
+    commands:
+      - tapOn:
+          id: "night-switch"
+- assertVisible: "Right now: day"
+# The lamp in the room toggles night, the labeled switch mirrors it.
+- tapOn: "Living room lamp"
+- assertVisible: "Right now: night"
+# The plain switch (not its label text) toggles back to day.
+- tapOn:
+    id: "night-switch"
+- assertVisible: "Right now: day"
+- assertVisible: "Chores"

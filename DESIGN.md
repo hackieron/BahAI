@@ -9,7 +9,7 @@ colors:
   surface: "#FFF6EF"       # cream card
   surfaceGlass: "rgba(255,246,239,0.82)"  # card over illustration
   surfaceSunk: "#FBE9DC"   # inset rows, chips, inputs
-  primary: "#B65A2C"       # terracotta: CTAs, FAB, active tab
+  primary: "#B15629"       # terracotta: CTAs, FAB, active tab (AA 4.65:1 on cream)
   primaryDeep: "#8E4220"   # primary gradient end, pressed
   primarySoft: "#F3C9AE"   # primary tint backgrounds
   ink: "#4A2817"           # headings and body text (cocoa)
