@@ -10,6 +10,18 @@ import { useGoogleSignIn, useIsOnline, useSubmitGuard } from '../hooks';
 import { isGoogleAvailable } from '../google';
 import { describeError } from '../messages';
 
+/**
+ * Development builds only: Google's own error code and message, to diagnose setup problems
+ * (e.g. DEVELOPER_ERROR = package/SHA-1/client mismatch). Contains no tokens. Empty in release builds.
+ */
+function devDetail(e: unknown): string {
+  if (!__DEV__) return '';
+  const { code, message } = (e ?? {}) as { code?: unknown; message?: unknown };
+  const detail = `[code ${String(code ?? 'none')}] ${String(message ?? '')}`.trim();
+  console.warn(`Google sign-in failed: ${detail}`);
+  return `\n${detail}`;
+}
+
 export function WelcomeScreen() {
   const router = useRouter();
   const online = useIsOnline();
@@ -21,11 +33,8 @@ export function WelcomeScreen() {
     try {
       await google.mutateAsync();
     } catch (e) {
-      setError(
-        e instanceof Error && e.name !== 'ApiError'
-          ? "Google sign-in didn't work. Please try again."
-          : describeError(e),
-      );
+      const native = e instanceof Error && e.name !== 'ApiError';
+      setError(native ? "Google sign-in didn't work. Please try again." + devDetail(e) : describeError(e));
     }
   });
 
