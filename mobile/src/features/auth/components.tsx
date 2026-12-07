@@ -1,13 +1,15 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
 
 import { AppText } from '@/components/AppText';
+import { ClayPressable } from '@/components/ClayPressable';
+import { ClaySurface } from '@/components/ClaySurface';
 import { FormMessage } from '@/components/FormMessage';
 import { SceneScreen } from '@/components/SceneScreen';
 import { TextField } from '@/components/TextField';
-import { minTouch, useTheme } from '@/theme';
+import { clay, minTouch, useTheme } from '@/theme';
 
 import { useAuth } from './AuthProvider';
 import { OFFLINE_MESSAGE } from './messages';
@@ -104,13 +106,13 @@ export function PasswordField<V extends FieldValues>({
           returnKeyType="go"
           onSubmitEditing={onSubmitEditing}
           accessory={
-            <Pressable
+            <ClayPressable
               accessibilityRole="button"
               accessibilityLabel={shown ? 'Hide password' : 'Show password'}
               onPress={() => setShown((s) => !s)}
-              style={{
-                minHeight: minTouch,
-                minWidth: minTouch,
+              strength={clay.linkStrength}
+              style={{ minHeight: minTouch, minWidth: minTouch }}
+              contentStyle={{
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingHorizontal: spacing[2],
@@ -119,7 +121,7 @@ export function PasswordField<V extends FieldValues>({
               <AppText variant="footnote" weight={700} style={{ color: colors.primary }}>
                 {shown ? 'Hide' : 'Show'}
               </AppText>
-            </Pressable>
+            </ClayPressable>
           }
         />
       )}
@@ -132,16 +134,18 @@ export function BackLink({ label = 'Back' }: { label?: string }) {
   const router = useRouter();
   const { colors } = useTheme();
   return (
-    <Pressable
+    <ClayPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-      style={{ minHeight: minTouch, justifyContent: 'center', alignSelf: 'flex-start' }}
+      strength={clay.linkStrength}
+      style={{ minHeight: minTouch, alignSelf: 'flex-start' }}
+      contentStyle={{ justifyContent: 'center' }}
     >
       <AppText variant="callout" weight={700} style={{ color: colors.primary }}>
         {`‹ ${label}`}
       </AppText>
-    </Pressable>
+    </ClayPressable>
   );
 }
 
@@ -150,32 +154,82 @@ export function Column({ children, gap = 3 }: { children: React.ReactNode; gap?:
   return <View style={{ gap: spacing[gap] }}>{children}</View>;
 }
 
-/** Circle button at the top right of the Home scene that opens Account. */
+/** Round clay button at the top right of the Home scene that opens Account. */
 export function AccountButton() {
   const router = useRouter();
   const { user } = useAuth();
   const { colors } = useTheme();
   const initial = user?.name.trim().charAt(0).toUpperCase() || '?';
+  const size = { width: minTouch, height: minTouch, borderRadius: minTouch / 2 };
+
   return (
-    <Pressable
+    <ClayPressable
       accessibilityRole="button"
       accessibilityLabel="Account"
       accessibilityHint="Opens your account settings"
       onPress={() => router.push('/account')}
+      dented
+      style={size}
+    >
+      {(press) => (
+        <ClaySurface
+          radius={size.borderRadius}
+          fill={colors.surface}
+          press={press}
+          style={[size, { alignItems: 'center', justifyContent: 'center' }]}
+        >
+          <AppText variant="callout" weight={700} style={{ color: colors.primary }}>
+            {initial}
+          </AppText>
+        </ClaySurface>
+      )}
+    </ClayPressable>
+  );
+}
+
+/** One muted line under the scene title that says what this screen is for. */
+export function AuthIntro({ children }: { children: string }) {
+  return (
+    <AppText variant="body" muted>
+      {children}
+    </AppText>
+  );
+}
+
+/** Footer that swaps between sign in and create account: "New here? Create an account". */
+export function AuthSwitch({ prompt, label, href }: { prompt: string; label: string; href: '/sign-in' | '/register' }) {
+  const router = useRouter();
+  const { colors, spacing, radius } = useTheme();
+  return (
+    <View
       style={{
-        width: minTouch,
-        height: minTouch,
-        borderRadius: minTouch / 2,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: colors.surfaceGlass,
-        borderWidth: 1.5,
-        borderColor: colors.primary,
+        columnGap: spacing[1],
+        marginTop: spacing[2],
+        paddingVertical: spacing[1],
+        paddingHorizontal: spacing[3],
+        borderRadius: radius.card,
+        backgroundColor: colors.surfaceSunk,
       }}
     >
-      <AppText variant="callout" weight={700} style={{ color: colors.primary }}>
-        {initial}
+      <AppText variant="footnote" muted>
+        {prompt}
       </AppText>
-    </Pressable>
+      <ClayPressable
+        accessibilityRole="link"
+        accessibilityLabel={label}
+        onPress={() => router.replace(href)}
+        strength={clay.linkStrength}
+        style={{ minHeight: minTouch }}
+        contentStyle={{ justifyContent: 'center' }}
+      >
+        <AppText variant="footnote" weight={800} style={{ color: colors.primary }}>
+          {label}
+        </AppText>
+      </ClayPressable>
+    </View>
   );
 }

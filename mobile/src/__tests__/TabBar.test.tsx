@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 import React from 'react';
+import { withSpring, withTiming } from 'react-native-reanimated';
 
 import { TabBar } from '@/components/TabBar';
-import { ThemeProvider, minTouch } from '@/theme';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { ThemeProvider, clay, minTouch } from '@/theme';
 
-jest.mock('expo-blur', () => ({ BlurView: () => null }));
 jest.mock('expo-linear-gradient', () => {
   const { View } = jest.requireActual('react-native');
   return { LinearGradient: View };
@@ -57,5 +59,38 @@ describe('TabBar accessibility', () => {
     const flat = Object.assign({}, ...[fab.props.style].flat(Infinity).filter(Boolean));
     expect(flat.width).toBeGreaterThanOrEqual(minTouch);
     expect(flat.height).toBeGreaterThanOrEqual(minTouch);
+  });
+});
+
+describe('TabBar press feedback', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('squashes with one soft haptic and wobbles back', async () => {
+    const { ui } = setup(0);
+    await ui;
+    await fireEvent(screen.getByRole('tab', { name: 'Bills' }), 'pressIn');
+    await fireEvent(screen.getByRole('tab', { name: 'Bills' }), 'pressOut');
+    expect(withTiming).toHaveBeenCalledWith(1, expect.anything());
+    expect(withSpring).toHaveBeenCalledWith(0, clay.press.release);
+    expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith(clay.press.haptic.ios);
+  });
+
+  it('does not squash or buzz the disabled add button', async () => {
+    const { ui } = setup(0);
+    await ui;
+    await fireEvent(screen.getByRole('button', { name: 'Add new' }), 'pressIn');
+    expect(withTiming).not.toHaveBeenCalled();
+    expect(Haptics.impactAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not spring with Reduce Motion on, but keeps the haptic', async () => {
+    jest.mocked(useReduceMotion).mockReturnValue(true);
+    const { ui } = setup(0);
+    await ui;
+    await fireEvent(screen.getByRole('tab', { name: 'Bills' }), 'pressIn');
+    await fireEvent(screen.getByRole('tab', { name: 'Bills' }), 'pressOut');
+    expect(withSpring).not.toHaveBeenCalled();
+    expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,10 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import React from 'react';
-import { Pressable } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { View } from 'react-native';
 
-import { useReduceMotion } from '@/hooks/useReduceMotion';
-import { minTouch, useTheme } from '@/theme';
+import { ClayPressable } from '@/components/ClayPressable';
+import { minTouch } from '@/theme';
 
 import { useSceneSize } from './SceneContext';
 
@@ -38,41 +36,14 @@ export function SceneObject({
   state,
   children,
 }: SceneObjectProps) {
-  const { motion } = useTheme();
-  const reduceMotion = useReduceMotion();
   const { width, height } = useSceneSize();
-  const scale = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-
-  const setPressed = (pressed: boolean) => {
-    const target = pressed ? motion.pressScale : 1;
-    // Reduce Motion: no spring, jump to the value.
-    scale.value = reduceMotion ? target : withSpring(target, motion.springBouncy);
-  };
-
-  const handlePressIn = () => {
-    setPressed(true);
-    if (!state?.disabled) void Haptics.selectionAsync();
-  };
 
   const w = Math.max(frame.w * width, minTouch);
   const h = Math.max(frame.h * height, minTouch);
 
   return (
-    <Animated.View
-      style={[
-        {
-          position: 'absolute',
-          left: frame.x * width,
-          top: frame.y * height,
-          width: w,
-          height: h,
-        },
-        animatedStyle,
-      ]}
-    >
-      <Pressable
+    <View style={{ position: 'absolute', left: frame.x * width, top: frame.y * height, width: w, height: h }}>
+      <ClayPressable
         accessible
         accessibilityRole={role}
         accessibilityLabel={label}
@@ -85,12 +56,10 @@ export function SceneObject({
         }}
         disabled={state?.disabled}
         onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={() => setPressed(false)}
         style={{ flex: 1 }}
       >
         {children}
-      </Pressable>
-    </Animated.View>
+      </ClayPressable>
+    </View>
   );
 }

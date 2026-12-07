@@ -23,7 +23,14 @@ describe.each([
   primaryIt('primary text (tab label) on surface >= 4.5', () => {
     expect(ratio(c.primary, c.surface)).toBeGreaterThanOrEqual(4.5);
   });
+  it('active tab icon on its primarySoft pill >= 3 (non-text)', () => {
+    expect(ratio(c.primary, c.primarySoft)).toBeGreaterThanOrEqual(3);
+  });
   primaryIt('onPrimary on primary >= 4.5', () => {
     expect(ratio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('secondary and danger button labels on their clay >= 4.5', () => {
+    expect(ratio(c.onClaySecondary, c.claySecondary)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(c.onDangerSoft, c.dangerSoft)).toBeGreaterThanOrEqual(4.5);
   });
 });

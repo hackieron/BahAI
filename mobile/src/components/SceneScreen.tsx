@@ -15,6 +15,7 @@ import { Scene } from '@/scene/Scene';
 import { sceneHeightRatio, shadowStyle, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
+import { useTabBarClearance } from './tabBarMetrics';
 
 type Props = {
   title: string;
@@ -29,9 +30,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-/** Bottom space so content clears the floating tab bar. */
-const TAB_BAR_CLEARANCE = 128;
-
 /**
  * Scene header (~40% of the screen) + a cream content sheet that overlaps it and scrolls over it.
  * The scene moves at 0.4x and fades while the sheet scrolls. Reduce Motion: no movement, fade only.
@@ -41,12 +39,13 @@ export function SceneScreen({
   eyebrow,
   sceneObjects,
   headerRight,
-  bottomInset = TAB_BAR_CLEARANCE,
+  bottomInset,
   children,
 }: Props) {
   const { colors, radius, spacing, shadow, motion } = useTheme();
   const reduceMotion = useReduceMotion();
   const insets = useSafeAreaInsets();
+  const tabBarClearance = useTabBarClearance();
   const { width, height } = useWindowDimensions();
 
   const sceneHeight = Math.round(height * sceneHeightRatio);
@@ -129,7 +128,7 @@ export function SceneScreen({
               borderTopRightRadius: radius.sheet,
               paddingHorizontal: spacing[4],
               paddingTop: spacing[5],
-              paddingBottom: bottomInset,
+              paddingBottom: bottomInset ?? tabBarClearance,
               gap: spacing[3],
             },
           ]}

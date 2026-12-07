@@ -7,7 +7,7 @@ colors:
   canvas: "#F6DCCB"        # warm peach page background
   canvasDeep: "#EBC3AA"    # gradient bottom / pressed canvas
   surface: "#FFF6EF"       # cream card
-  surfaceGlass: "rgba(255,246,239,0.82)"  # card over illustration
+  surfaceGlass: "rgba(255,246,239,0.82)"  # text scrim over scene art
   surfaceSunk: "#FBE9DC"   # inset rows, chips, inputs
   primary: "#B15629"       # terracotta: CTAs, FAB, active tab (AA 4.65:1 on cream)
   primaryDeep: "#8E4220"   # primary gradient end, pressed
@@ -54,8 +54,8 @@ See `.claude/skills/bahai-design/reference/interactive-scenes.md`.
 
 ## Color
 - Warm everything. No pure white, no pure black, no cool greys. Shadows are tinted terracotta.
-- Canvas is a vertical peach gradient (`canvas` → `canvasDeep`). Cards are `surface`; over
-  illustration use `surfaceGlass` with a light blur.
+- Canvas is a vertical peach gradient (`canvas` → `canvasDeep`). Cards are `surface`, also over
+  illustration; `surfaceGlass` with a light blur is only for text scrims over the scene art.
 - `primary` is for the one main action per view, the FAB and the active tab. Do not use it for
   decoration or large fills.
 - Status: `success` green check, `warning` amber for low stock and due soon, `danger` for overdue and
@@ -63,6 +63,19 @@ See `.claude/skills/bahai-design/reference/interactive-scenes.md`.
 - Text on canvas or surface uses `ink` / `inkMuted`. Check AA contrast; `inkFaint` is never body text.
 - Night mode is the same house at night (`night` sky, lamps glowing), not an inverted UI.
   Cards become warm dark cocoa (`#3B2519`), text cream. Define both in tokens from day one.
+
+## Style: claymorphism
+The whole app is **claymorphic**: everything looks like soft, matte modelling clay in warm colours.
+- Shapes are puffy and rounded, as if pressed from clay: large radii, slightly thick, no sharp corners.
+- Clay depth on cards, buttons, chips and objects = three layers: a soft terracotta-tinted outer shadow
+  (`shadow.card` / `shadow.raised`), an inner highlight at the top-left (light from upper left) and an
+  inner shade at the bottom-right. Build the inner layers with Skia or stacked gradient views, never
+  blur-heavy filters.
+- Pressed = the clay squashes deeply (shorter and wider), dents, then wobbles back. Every tappable
+  thing does this; see the rule in `docs/features/clay-ui.md`.
+- Matte, not glossy: no glass shine, no hard specular highlights. Night mode is the same clay in lamplight.
+- Room scenes and object icons use the same clay look, so UI and illustration read as one world.
+- Light frosted cream (`surfaceGlass`) is allowed only for text scrims over the scene art.
 
 ## Typography
 - Fredoka for display: screen titles, greeting, big money numbers. Nunito for everything else.
@@ -75,7 +88,8 @@ See `.claude/skills/bahai-design/reference/interactive-scenes.md`.
 - Cards: `surface`, `shadow.card`, no borders. Rows inside cards split by `line` hairlines.
 - A screen = **scene header** (room illustration, ~35–45% height) + **content sheet** that overlaps it
   with rounded top corners and scrolls over it (parallax on the scene).
-- Bottom tab bar: cream glass, 4 tabs + center raised round FAB in `primary` gradient with a plus.
+- Bottom tab bar: solid cream clay (no blur), 4 tabs + center raised round FAB in `primary` gradient
+  with a plus. The active tab sits on a raised clay pill with a filled icon and heavier label.
 - Buttons: primary = terracotta gradient pill with cream text; secondary = cream pill with ink text.
 - Checkboxes are round outlines that fill green with a drawn check.
 
@@ -90,7 +104,9 @@ See `.claude/skills/bahai-design/reference/interactive-scenes.md`.
 - Springs, not linear. `springGentle` for layout and sheets, `springBouncy` for small delight (check, FAB).
 - Scene life is subtle and slow: plant sway, dust motes in light, lamp sway when scrolling.
   Pause ambient motion when the screen is not focused and when Reduce Motion is on.
-- Every interactive object gives instant feedback (scale 0.96 on press + light haptic) before its animation.
+- Feedback motions are household activities: wiping a surface clean, sweeping, washing with water,
+  folding, putting things away. See `interactive-scenes.md` "Household motion".
+- Every interactive object gives instant feedback (clay squash + soft haptic) before its animation.
 - 60fps on mid-range Android is the bar. Animate transform and opacity only.
 
 ## Voice
@@ -101,4 +117,4 @@ what to do.
 - Do not copy screens, features or copy from the mood board.
 - No cold blues/greys as base colors, no flat white screens, no harsh drop shadows.
 - No interaction that only exists in the illustration: every scene object has a normal labeled control too.
-- No generic "AI app" look: gradient blobs, glassmorphism everywhere, purple, emoji as icons.
+- No generic "AI app" look: gradient blobs, glassmorphism, neumorphism (pressed-in grey look), purple, emoji as icons.

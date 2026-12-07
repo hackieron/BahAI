@@ -6,7 +6,7 @@ import { Button } from '@/components/Button';
 import { FormMessage } from '@/components/FormMessage';
 import { TextField } from '@/components/TextField';
 
-import { AuthScreen, BackLink, Column, EmailField, OfflineNotice, PasswordField } from '../components';
+import { AuthIntro, AuthScreen, AuthSwitch, BackLink, Column, EmailField, OfflineNotice, PasswordField } from '../components';
 import { useRegister } from '../hooks';
 import { pendingPassword } from '../pendingPassword';
 import { registerSchema, type RegisterValues } from '../schemas';
@@ -30,8 +30,12 @@ export function RegisterScreen() {
   const { errors } = form.formState;
 
   return (
-    <AuthScreen eyebrow="Let's get you in" title="Create account">
+    <AuthScreen
+      eyebrow="Let's get you in"
+      title="Create account"
+    >
       <BackLink />
+      <AuthIntro>One account for chores, bills and groceries. We'll email you a code to confirm it.</AuthIntro>
       <OfflineNotice online={online} />
       <FormMessage banner message={formError} />
       <Column>
@@ -41,6 +45,7 @@ export function RegisterScreen() {
           render={({ field }) => (
             <TextField
               label="Name"
+              hint="What your household calls you"
               error={errors.name?.message}
               value={field.value}
               onChangeText={field.onChange}
@@ -64,6 +69,7 @@ export function RegisterScreen() {
         />
         <Button label="Create account" loading={pending} disabled={!online} onPress={submit} />
       </Column>
+      <AuthSwitch prompt="Already have an account?" label="Sign in instead" href="/sign-in" />
     </AuthScreen>
   );
 }

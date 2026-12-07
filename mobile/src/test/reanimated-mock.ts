@@ -10,6 +10,11 @@ const useSharedValue = <T,>(initial: T) => React.useRef({ value: initial }).curr
 export const withTiming = jest.fn(<T,>(toValue: T) => toValue);
 export const withSpring = jest.fn(<T,>(toValue: T) => toValue);
 export const useReducedMotion = jest.fn(() => false);
+/** Resolves to the last step; the first argument may be the ReduceMotion setting. */
+export const withSequence = jest.fn((...steps: unknown[]) => steps[steps.length - 1]);
+
+export const ReduceMotion = { System: 'system', Always: 'always', Never: 'never' };
+export const Easing = { quad: (t: number) => t, out: (fn: (t: number) => number) => fn };
 
 export const Extrapolation = { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' };
 
@@ -34,7 +39,10 @@ export const mockReanimated = {
   useAnimatedScrollHandler: () => () => {},
   withTiming,
   withSpring,
+  withSequence,
   useReducedMotion,
+  ReduceMotion,
+  Easing,
   interpolate,
   Extrapolation,
 };
