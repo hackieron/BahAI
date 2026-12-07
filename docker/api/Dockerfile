@@ -7,6 +7,10 @@ RUN apt-get update \
     && docker-php-ext-install pdo_pgsql pcntl zip \
     && apt-get clean
 
+# Hardening (bugs 1-3, 1-7): no PHP version header, no errors to output, no call args in traces.
+RUN printf 'expose_php=Off\ndisplay_errors=Off\nzend.exception_ignore_args=On\n' \
+    > /usr/local/etc/php/conf.d/zz-bahai.ini
+
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app

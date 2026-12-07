@@ -7,7 +7,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { Scene } from '@/scene/Scene';
 import { withTiming } from 'react-native-reanimated';
 import { SceneObject } from '@/scene/SceneObject';
-import { ThemeProvider, useTheme } from '@/theme';
+import { ThemeProvider, clay, useTheme } from '@/theme';
 
 jest.mock('@/hooks/useReduceMotion', () => ({ useReduceMotion: jest.fn(() => false) }));
 
@@ -51,17 +51,19 @@ describe('SceneObject accessibility', () => {
 describe('Reduce Motion', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('animates the press scale with a spring when motion is allowed', async () => {
+  it('wobbles back with the clay spring when motion is allowed', async () => {
     (useReduceMotion as jest.Mock).mockReturnValue(false);
     await renderObject();
     await fireEvent(screen.getByRole('switch', { name: 'Test lamp' }), 'pressIn');
-    expect(withSpring).toHaveBeenCalledWith(0.96, expect.anything());
+    await fireEvent(screen.getByRole('switch', { name: 'Test lamp' }), 'pressOut');
+    expect(withSpring).toHaveBeenCalledWith(0, clay.press.release);
   });
 
   it('skips the spring when Reduce Motion is on', async () => {
     (useReduceMotion as jest.Mock).mockReturnValue(true);
     await renderObject();
     await fireEvent(screen.getByRole('switch', { name: 'Test lamp' }), 'pressIn');
+    await fireEvent(screen.getByRole('switch', { name: 'Test lamp' }), 'pressOut');
     expect(withSpring).not.toHaveBeenCalled();
   });
 

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clay Migration Documentation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1, h2 { color: #2c3e50; }
+        .section { margin-bottom: 40px; border-left: 4px solid #3498db; padding-left: 20px; background-color: #f8f9fa; padding: 20px; }
+        .code { background-color: #f1f2f6; padding: 15px; border-radius: 5px; font-family: monospace; overflow-x: auto; }
+        ul { line-height: 1.8; }
+        dt { font-weight: bold; margin-top: 15px; }
+        dd { margin-left: 20px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Clay Design System Migration Documentation</h1>
+
+    <div class="section">
+        <h2>1. Scene & Object Model Refactor (<code>SceneObject.tsx</code>)</h2>
+        <ul>
+            <li><strong>Removed:</strong> Custom press handling, <code>Animated.View</code>, and complex <code>Reanimated</code> logic for scaling/press effects.</li>
+            <li><strong>Added:</strong> Usage of <code>&lt;ClayPressable&gt;</code> from the new Clay components library.</li>
+            <li><strong>Behavior Change:</strong> The object no longer animates scale or emits haptics manually; instead, it delegates these interactions to the shared <code>ClayPressable</code> component which handles:
+                <ul>
+                    <li>Squash-and-stretch animations (<code>scaleY</code>, <code>scaleX</code>).</li>
+                    <li>Drop shadows and contact shadows.</li>
+                    <li>Haptic feedback (configured per platform).</li>
+                </ul>
+            </li>
+            <li><strong>Layout:</strong> The wrapper <code>&lt;Animated.View&gt;</code> was replaced with a simple absolute-positioned <code>&lt;View&gt;</code>.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>2. Theme Tokens Update (<code>tokens.ts</code>)</h2>
+        <ul>
+            <li><strong>Clay Colors:</strong> Added new tokens for inner light, inner shade, drop shadows, and contact shadows (for depth). Also added specific "On Primary" variants to keep matte finishes on primary buttons/terraccoa pieces rather than making them glossy.</li>
+            <li><strong>Typography/Motion:</strong> Removed <code>pressScale</code> from the old motion object. Introduced <code>clay</code> config with:
+                <ul>
+                    <li><strong>Press physics:</strong> Scaling factors, timing (<code>inMs</code>, <code>release</code>), and delay for scroll prevention.</li>
+                    <li><strong>Shadow geometry:</strong> Blur values, offsets (<code>x</code>, <code>y</code>) for drop/shade/highlight/dent states.</li>
+                    <li><strong>Haptics:</strong> Configured impact styles per platform (soft vs medium).</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>3. Auth Screens Implementation (<code>SignInScreen.tsx</code>, <code>RegisterScreen.tsx</code>)</h2>
+        <ul>
+            <li><strong>New Components:</strong> Imported and utilized <code>AuthIntro</code> (description text), <code>AuthSwitch</code> (link toggler), and <code>Door</code> (scene object for 3D depth/interaction hint).</li>
+            <li><strong>Layout Changes:</strong>
+                <ul>
+                    <li>Added intro text blocks.</li>
+                    <li>Restructured form elements into a <code>&lt;Column&gt;</code> gap layout.</li>
+                    <li>Moved "Forgot password" to the bottom right of the password field area (via <code>View</code> + <code>alignSelf</code>).</li>
+                    <li>Added <code>AuthSwitch</code> at the bottom for switching between login/register flows.</li>
+                </ul>
+            </li>
+            <li><strong>New Props:</strong> Passed <code>sceneObjects={<Door ... />}</code> to <code>AuthScreen</code> to hint at physical interaction points (like a door).</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>4. Button Component (<code>components/Button.tsx</code>)</h2>
+        <ul>
+            <li><strong>Visuals:</strong> Switched from a bordered/glassy style to a flat surface with rounded corners and specific Clay color backgrounds (<code>colors.surfaceSunk</code>).</li>
+            <li><strong>Interaction:</strong> Replaced <code>Pressable</code> with <code>ClayPressable</code>. This applies the squash animation defined in theme tokens when pressed.</li>
+            <li><strong>Layout:</strong> Changed flex direction to row, added padding/margin for better touch targets, and adjusted text styling (muted hint vs primary label).</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>5. Utility Components (<code>utils.tsx</code>) & Forms (<code>TextField</code>, <code>PasswordField</code>, etc.)</h2>
+        <ul>
+            <li><strong>ClayPressable Integration:</strong> All form inputs now use <code>&lt;ClayPressable&gt;</code> for their interaction surfaces.</li>
+            <li><strong>Accessibility:</strong> Added <code>accessibilityRole="link"</code> and <code>accessibilityLabel</code> to pressables where appropriate.</li>
+            <li><strong>Styling:</strong> Uniformly applied Clay color palette (surface, text, focus states).</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>6. Form Validation Logic (<code>useServerForm.ts</code>)</h2>
+        <ul>
+            <li><strong>Refactored:</strong> Moved the form submission logic into a new hook <code>useServerForm</code>.</li>
+            <li><strong>Functionality:</strong> Handles state (<code>errors</code>, <code>formState</code>), manages loading (<code>pending</code>), and validates inputs against schemas before submitting.</li>
+            <li><strong>Offline Handling:</strong> Maintains existing logic for checking online status and showing notices.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>7. Testing Utilities (<code>reanimated-mock.ts</code>)</h2>
+        <ul>
+            <li><strong>Mock Updates:</strong> Added mocks for new Reanimated functions like <code>withSequence</code>.</li>
+            <li><strong>Constants:</strong> Exported constants for ReduceMotion (<code>System</code>, <code>Always</code>, <code>Never</code>) and Easing curves to support the new haptics/animation flow control.</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>Summary of Impact</h2>
+        <p>The application is now strictly adhering to the <strong>Clay</strong> design system philosophy:</p>
+        <ol>
+            <li><strong>Depth through shadows</strong> (Drop, Contact, Highlight, Shade) instead of outlines.</li>
+            <li><strong>Tactile interaction</strong> via squash-and-release animations.</li>
+            <li><strong>Consistent feedback</strong> using a shared <code>ClayPressable</code> abstraction.</li>
+            <li><strong>Clear visual hierarchy</strong> achieved through color depth and typography weight (footnote vs label).</li>
+        </ol>
+    </div>
+
+    <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 0.9em;">
+        <p><strong>Generated on:</strong> $(date)</p>
+    </footer>
+</body>
+</html>

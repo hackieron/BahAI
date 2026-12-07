@@ -9,7 +9,7 @@ import { minTouch, shadowStyle, useTheme } from '@/theme';
 const SWITCH_LABEL = 'Night mode';
 
 /** Phase 0 demo: the lamp and a plain Switch both toggle day/night. */
-export function HomeDemo() {
+export function HomeDemo({ headerRight }: { headerRight?: React.ReactNode }) {
   const { colors, radius, spacing, shadow, isNight, setMode } = useTheme();
   const setNight = (night: boolean) => setMode(night ? 'night' : 'day');
   // react-native-web ignores thumbColor/trackColor.true when on (default is teal); these props exist
@@ -20,6 +20,7 @@ export function HomeDemo() {
     <SceneScreen
       eyebrow="Welcome home"
       title="Home"
+      headerRight={headerRight}
       sceneObjects={
         <Lamp lit={isNight} onChange={setNight} pairedControl={`${SWITCH_LABEL} switch`} />
       }

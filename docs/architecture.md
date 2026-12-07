@@ -28,8 +28,10 @@ Route (`/api/v1`, `auth:sanctum`, throttle) → Form Request (validate + authori
 - The app sends the active household in the URL, never as a trusted header.
 
 ## Auth flows
-**Email/password**: register → verification email (signed link) → login returns Sanctum token →
-token stored in SecureStore. Password reset via emailed single-use token. Logout revokes the token.
+**Email/password**: register (202, no enumeration) → 6-digit code by email → `POST /auth/email/verify`
+returns a Sanctum token → token stored in SecureStore. Unverified users can sign in but only reach `me`
+and `logout`. Password reset via an emailed single-use 6-digit code; reset revokes all tokens.
+Logout revokes the current token. Details: `docs/features/phase-1-auth.md`.
 
 **Google**: app gets a Google ID token (native sign-in, dev build) → `POST /api/v1/auth/google`
 → API verifies signature, `aud`, `iss`, `exp`, `email_verified` → finds user by Google `sub`.

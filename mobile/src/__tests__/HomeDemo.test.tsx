@@ -60,6 +60,7 @@ describe('Home demo', () => {
   it('gives haptic feedback when the lamp is pressed', async () => {
     await renderHome();
     await fireEvent(lamp(), 'pressIn');
-    expect(Haptics.selectionAsync).toHaveBeenCalledTimes(1);
+    expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
+    expect(Haptics.selectionAsync).not.toHaveBeenCalled();
   });
 });

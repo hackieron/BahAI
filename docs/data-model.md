@@ -5,12 +5,20 @@ Conventions: ULID primary keys, `timestamps()`, FKs indexed, money as `bigint` m
 every household-owned table has `household_id` (FK, indexed).
 
 ## Identity
-**users**: id, name, email (unique), email_verified_at, password (nullable for Google-only), google_sub (unique, nullable),
-avatar_url, timezone, remember_token.
+**users** (phase 1): id (ULID), name (string 80), email (string 255, unique, stored lowercase),
+email_verified_at (nullable), password (nullable for Google-only), google_sub (string, unique, nullable),
+avatar_url (nullable), timezone (string, default `UTC`), remember_token, timestamps.
+Phase 1 edits the phase 0 users migration in place (no real data yet) and drops `password_reset_tokens`.
 
-**personal_access_tokens**: Sanctum default.
+**personal_access_tokens** (phase 1): Sanctum default with `ulidMorphs('tokenable')`. Tokens expire after 60 days
+(`SANCTUM_EXPIRATION`); expired tokens pruned daily.
 
-**push_tokens**: id, user_id, token (unique), platform (`ios|android`), last_used_at.
+**email_codes** (phase 1): id (ULID), user_id (FK users, cascade delete), purpose (`verify_email|reset_password`),
+code_hash (string), attempts (smallint, default 0), expires_at, consumed_at (nullable), timestamps.
+Unique (user_id, purpose): one active code per purpose; issuing a new code overwrites the row.
+A code is valid when not consumed, not expired (15 min) and attempts < 5.
+
+**push_tokens** (phase 7): id, user_id, token (unique), platform (`ios|android`), last_used_at.
 
 ## Households
 **households**: id, name, currency (char(3), ISO 4217, default `PHP`), timezone, created_by.
@@ -57,7 +65,7 @@ households ─< chores ─< chore_assignments >─ users
 households ─< bills ─< bill_shares >─ users
                  └─< bill_payments
 households ─< grocery_items, inventory_items, household_invitations, member_availability
-users ─< push_tokens
+users ─< push_tokens, email_codes
 ```
 
 > Phase 0 (setup) adds no domain tables, only Laravel/Sanctum defaults (users, jobs, personal_access_tokens).

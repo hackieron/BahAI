@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { minTouch, shadowStyle, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
+import { ClayPressable } from './ClayPressable';
 
 export type ScreenStateKind = 'ready' | 'loading' | 'empty' | 'error' | 'offline';
 
@@ -78,14 +79,12 @@ export function ScreenState({ state, children, message, actionLabel, onAction, o
         {message ?? (isError ? 'Something went wrong.' : 'Nothing here yet.')}
       </AppText>
       {(isError ? onRetry : onAction) ? (
-        <Pressable
+        <ClayPressable
           accessibilityRole="button"
           accessibilityLabel={isError ? 'Retry' : actionLabel}
           onPress={isError ? onRetry : onAction}
-          style={{
-            minHeight: minTouch,
-            minWidth: minTouch,
-            alignSelf: 'flex-start',
+          style={{ minHeight: minTouch, minWidth: minTouch, alignSelf: 'flex-start' }}
+          contentStyle={{
             justifyContent: 'center',
             paddingHorizontal: spacing[4],
             borderRadius: radius.pill,
@@ -95,7 +94,7 @@ export function ScreenState({ state, children, message, actionLabel, onAction, o
           <AppText variant="callout" weight={700} style={{ color: colors.onPrimary }}>
             {isError ? 'Retry' : actionLabel}
           </AppText>
-        </Pressable>
+        </ClayPressable>
       ) : null}
     </View>
   );

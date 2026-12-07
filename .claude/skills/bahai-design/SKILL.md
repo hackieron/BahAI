@@ -30,8 +30,8 @@ These plugins come from `.claude/settings.json`. If one is not installed, say so
 - [ ] `<SceneScreen room="kitchen">`: room scene header + overlapping cream content sheet
       (top radius 32) that scrolls over the scene with parallax (scene moves at ~0.4× and fades).
 - [ ] Header text on the scene: greeting/title in `ink` on a soft cream scrim so contrast holds on any art.
-- [ ] Bottom tabs: cream glass bar, 4 tabs + raised center FAB (terracotta gradient, plus icon,
-      bouncy press). Active tab = `primary` icon + label.
+- [ ] Bottom tabs: solid cream clay bar (no blur), 4 tabs + raised center FAB (terracotta gradient,
+      plus icon, bouncy press). Active tab = raised clay pill + filled `primary` icon + heavier label.
 - [ ] Cards: `surface`, radius 22, `shadow.card`, padding 16–20, hairline row dividers.
 - [ ] One primary (terracotta pill) action per view.
 
@@ -42,7 +42,8 @@ These plugins come from `.claude/settings.json`. If one is not installed, say so
 - [ ] **Cabinet**: storage/inventory; doors swing open to reveal shelves; low-stock shelves glow amber.
 - [ ] **Grocery list**: paper note; tap to strike through with a drawn line; swipe to remove;
       drag bought items into the bag, then the bag into the cabinet to move them to storage.
-- [ ] Every object: press feedback (scale 0.96 + `Haptics.selectionAsync`) within 1 frame, an
+- [ ] Every button and object is built on `ClayPressable` (clay squash + haptic; rule in
+      `docs/features/clay-ui.md`). Every object has press feedback, an
       `accessibilityRole`/`accessibilityLabel`/`accessibilityState`, and an equivalent plain control
       elsewhere on screen. Scene interactions are shortcuts and delight, never the only path.
 

@@ -9,7 +9,7 @@ How BahAI's rooms and house objects are built. Read with `DESIGN.md`.
 | Living room | Home / today | pendant lamp, window, plants, mascot |
 | Laundry & cleaning nook | Chores | chore objects that look messy → tidy, calendar on the wall |
 | Study desk | Bills | bill envelopes, coin jar, wall calendar |
-| Kitchen | Groceries + storage | fridge with grocery list note, grocery bag, pantry cabinet |
+| Kitchen | Groceries + storage | fridge (cold items) with grocery list note, grocery bag, pantry cabinet (dry goods, cleaning, bathroom) |
 | Hallway | Settings / profile | doors to rooms, family photo frames |
 
 ## Scene build
@@ -77,6 +77,14 @@ fully controlled by the screen. Scene objects never call the API directly.
 - Low stock: item gets an amber glow + small tag; shelf with low items shows the tag on the closed door.
 - a11y: the open cabinet is a list; each item `button` "Rice, 2 kilograms, low stock". Shelf filter chips exist as normal controls.
 
+### Fridge (cold storage)
+- Chilled and frozen stock lives in the fridge; dry and household stock lives in the cabinet.
+  Each item has one storage place, chosen when it is added (plain picker too).
+- Tap or pull the handle → the door swings open (rotateY, `springGentle`), the inner light fades on,
+  shelves and door racks show items as clay icons with name + quantity. Freezer is the top drawer.
+- Low stock and "use soon" items glow amber; the closed door shows a small count badge.
+- a11y: open fridge is a list like the cabinet; a "Fridge" filter chip is the plain control.
+
 ### Grocery list (to-buy)
 - A paper note on the fridge (slight tilt, lined paper, handwritten-style title in Fredoka).
 - Tap the note → it lifts and expands into a full sheet (shared transform), fridge dims behind.
@@ -85,7 +93,7 @@ fully controlled by the screen. Scene objects never call the API directly.
 - Swipe left to remove (Gesture Handler `ReanimatedSwipeable`, with an undo toast).
 - Add item: the new row "writes in" (opacity + translateY 6pt) at the top.
 - Bought items collect in a grocery bag at the bottom; **drag the bag onto the cabinet** (or tap
-  "Put away") to move them to storage: bag hops to the cabinet, items fly onto shelves with stagger.
+  "Put away") to move them to storage: bag hops to the cabinet, each item flies to its own place (fridge or cabinet) with stagger.
   The drag is a shortcut; the button is always there.
 - Reorder: long-press and drag rows.
 - a11y: list rows are checkboxes with labels; "Put away 4 items" is a normal button.
@@ -98,6 +106,19 @@ fully controlled by the screen. Scene objects never call the API directly.
 ### Bills (study desk)
 - Envelopes stack on the desk for unpaid bills; marking paid stamps the envelope ("Paid" stamp scale 1.4 → 1)
   and it slides into the folder. Coin jar fill level = paid this month / total.
+
+## Household motion
+Feedback animations borrow real chores, so finishing something feels like tidying the house.
+| Action | Motion |
+|---|---|
+| Complete a chore / clear a list | a clay sponge or cloth wipes across the card; a clean shine follows the stroke |
+| Delete / remove a row | a broom sweeps it off to the side, a few dust specks puff and fade |
+| Reset, refresh, "all done" | a short water rinse: droplets fall, a few bubbles pop, the surface dries to clean |
+| Put groceries away | items are carried into the fridge or cabinet, door closes with a soft bump |
+| Mark a bill paid | the stamp presses down like clay, then the envelope is filed |
+- Keep each one short: ≤ 600ms, interruptible, transform/opacity only (Skia for the wipe mask and droplets).
+- Reduce Motion: no wipe, sweep or water; cross-fade to the end state. Haptics stay.
+- Never let the animation block the next action; state changes at the start, not the end.
 
 ## Performance budget
 - ≤ 6 animated layers moving at once; ambient loops ≤ 3 per scene.

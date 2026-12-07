@@ -21,6 +21,19 @@ export type ColorTokens = {
   dangerSoft: string;
   glow: string;
   night: string;
+  /** Clay inner light (top-left) and inner shade (bottom-right). Clay shadow colours are #RRGGBBAA. */
+  clayHighlight: string;
+  clayShade: string;
+  /** The same pair for terracotta pieces, so they stay matte instead of glossy. */
+  clayHighlightOnPrimary: string;
+  clayShadeOnPrimary: string;
+  /** Outer shadows: the wide soft one (floats) and the tight one under the piece (weight). */
+  clayDrop: string;
+  clayContact: string;
+  /** Bodies and labels of the secondary and danger buttons (depth instead of outlines). */
+  claySecondary: string;
+  onClaySecondary: string;
+  onDangerSoft: string;
 };
 
 export const dayColors: ColorTokens = {
@@ -44,6 +57,15 @@ export const dayColors: ColorTokens = {
   dangerSoft: '#F8D3C6',
   glow: '#FFD9A0',
   night: '#3A2A3F',
+  clayHighlight: '#FFFFFFFF',
+  clayShade: '#A8502466',
+  clayHighlightOnPrimary: '#FFD2B0B3',
+  clayShadeOnPrimary: '#4A1A0599',
+  clayDrop: '#8E422061',
+  clayContact: '#8E422047',
+  claySecondary: '#FBE0CE',
+  onClaySecondary: '#8E4220',
+  onDangerSoft: '#99301A',
 };
 
 // Same house at night: warm dark cocoa cards, cream text. Not an inverted UI.
@@ -67,6 +89,16 @@ export const nightColors: ColorTokens = {
   dangerSoft: '#5A2A1F',
   glow: '#FFD9A0',
   night: '#3A2A3F',
+  // Lamplight: a faint warm glow on top, a deep cocoa shade below.
+  clayHighlight: '#FFD9A04D',
+  clayShade: '#0C050299',
+  clayHighlightOnPrimary: '#FFE3C499',
+  clayShadeOnPrimary: '#5A210899',
+  clayDrop: '#080301A6',
+  clayContact: '#08030180',
+  claySecondary: '#4C3123',
+  onClaySecondary: '#F2A270',
+  onDangerSoft: '#FFB6A3',
 };
 
 export const fontFamilies = {
@@ -104,10 +136,44 @@ export const motion = {
   springGentle: { damping: 18, stiffness: 160 },
   springBouncy: { damping: 12, stiffness: 220 },
   durations: { tap: 120, small: 200, medium: 320, scene: 600 },
-  /** Press feedback scale for interactive objects. */
-  pressScale: 0.96,
   /** Scene parallax factor while the sheet scrolls over it. */
   parallax: 0.4,
+} as const;
+
+/**
+ * Clay material and feel. Tune here after trying it on a phone.
+ * `press` is the squash at full press; `shadow` is the geometry of each layer in points
+ * (their colours are the clay* colour tokens above).
+ */
+export const clay = {
+  press: {
+    /** Height and width of the squashed piece (1 = unchanged), and how far it sinks. */
+    scaleY: 0.84,
+    scaleX: 1.06,
+    translateY: 5,
+    /** How fast it gives way under the finger. Even the quickest tap gets this long going down. */
+    inMs: 90,
+    /** Wait before reacting, so a scroll that starts on a piece does not squash or buzz it. */
+    delayMs: 60,
+    /** Release wobble. Lower dampingRatio = more bounce. */
+    release: { duration: 400, dampingRatio: 0.32 },
+    /** Opacity lost while held by pieces that have no clay body to dent. */
+    dim: 0.35,
+    /** expo-haptics impact styles. Android's `soft` is barely felt, so it gets `medium`. */
+    haptic: { ios: 'soft', android: 'medium' },
+  },
+  /** Share of the squash a plain text link gets. */
+  linkStrength: 0.7,
+  shadow: {
+    drop: { x: 6, y: 12, blur: 22 },
+    contact: { x: 2, y: 3, blur: 6 },
+    highlight: { x: 5, y: 6, blur: 9 },
+    shade: { x: -5, y: -7, blur: 12 },
+    pressedDrop: { x: 1, y: 3, blur: 7 },
+    dentShade: { x: 6, y: 8, blur: 14 },
+    dentHighlight: { x: -3, y: -4, blur: 8 },
+  },
+  buttonHeight: 56,
 } as const;
 
 /** Minimum touch target (points). */
